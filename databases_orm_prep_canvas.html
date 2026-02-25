@@ -15,7 +15,7 @@
     table { border-collapse: collapse; width: 100%; margin: 10px 0 18px; }
     th, td { border: 1px solid #e5e7eb; padding: 8px 10px; text-align: left; vertical-align: top; }
     th { background: #f9fafb; }
-    ul { margin-top: 6px; }
+    ul, ol { margin-top: 6px; }
     .small { color: #6b7280; font-size: 0.95em; }
     .kbd { padding: 1px 6px; border: 1px solid #d1d5db; border-bottom-width: 2px; border-radius: 6px; background: #fff; font-family: inherit; }
   </style>
@@ -44,38 +44,38 @@
 
 <table>
   <thead>
-    <tr>
-      <th>Term</th>
-      <th>Meaning</th>
-      <th>Example</th>
-    </tr>
+  <tr>
+    <th>Term</th>
+    <th>Meaning</th>
+    <th>Example</th>
+  </tr>
   </thead>
   <tbody>
-    <tr>
-      <td><strong>Table</strong></td>
-      <td>A named set of rows with the same columns</td>
-      <td><code>students</code></td>
-    </tr>
-    <tr>
-      <td><strong>Row</strong></td>
-      <td>One record (one “thing”)</td>
-      <td>One student: “Ava”</td>
-    </tr>
-    <tr>
-      <td><strong>Column</strong></td>
-      <td>A field on each row</td>
-      <td><code>email</code>, <code>created_at</code></td>
-    </tr>
-    <tr>
-      <td><strong>Primary Key (PK)</strong></td>
-      <td>Unique identifier for a row</td>
-      <td><code>id</code> (an integer)</td>
-    </tr>
-    <tr>
-      <td><strong>Foreign Key (FK)</strong></td>
-      <td>A reference to a row in another table</td>
-      <td><code>enrollments.student_id → students.id</code></td>
-    </tr>
+  <tr>
+    <td><strong>Table</strong></td>
+    <td>A named set of rows with the same columns</td>
+    <td><code>students</code></td>
+  </tr>
+  <tr>
+    <td><strong>Row</strong></td>
+    <td>One record (one “thing”)</td>
+    <td>One student: “Ava”</td>
+  </tr>
+  <tr>
+    <td><strong>Column</strong></td>
+    <td>A field on each row</td>
+    <td><code>email</code>, <code>created_at</code></td>
+  </tr>
+  <tr>
+    <td><strong>Primary Key (PK)</strong></td>
+    <td>Unique identifier for a row</td>
+    <td><code>id</code> (an integer)</td>
+  </tr>
+  <tr>
+    <td><strong>Foreign Key (FK)</strong></td>
+    <td>A reference to a row in another table</td>
+    <td><code>enrollments.student_id → students.id</code></td>
+  </tr>
   </tbody>
 </table>
 
@@ -99,28 +99,28 @@
 
 <table>
   <thead>
-    <tr>
-      <th>Category</th>
-      <th>What it’s for</th>
-      <th>Examples</th>
-    </tr>
+  <tr>
+    <th>Category</th>
+    <th>What it’s for</th>
+    <th>Examples</th>
+  </tr>
   </thead>
   <tbody>
-    <tr>
-      <td><strong>DDL</strong> (Data Definition Language)</td>
-      <td>Define/modify tables and constraints</td>
-      <td><code>CREATE TABLE</code>, <code>ALTER TABLE</code>, <code>DROP TABLE</code></td>
-    </tr>
-    <tr>
-      <td><strong>DML</strong> (Data Manipulation Language)</td>
-      <td>Insert/update/delete rows</td>
-      <td><code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code></td>
-    </tr>
-    <tr>
-      <td><strong>DQL</strong> (Data Query Language)</td>
-      <td>Query data</td>
-      <td><code>SELECT</code></td>
-    </tr>
+  <tr>
+    <td><strong>DDL</strong> (Data Definition Language)</td>
+    <td>Define/modify tables and constraints</td>
+    <td><code>CREATE TABLE</code>, <code>ALTER TABLE</code>, <code>DROP TABLE</code></td>
+  </tr>
+  <tr>
+    <td><strong>DML</strong> (Data Manipulation Language)</td>
+    <td>Insert/update/delete rows</td>
+    <td><code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code></td>
+  </tr>
+  <tr>
+    <td><strong>DQL</strong> (Data Query Language)</td>
+    <td>Query data</td>
+    <td><code>SELECT</code></td>
+  </tr>
   </tbody>
 </table>
 
@@ -204,7 +204,192 @@ ORDER BY s.name, a.title;</code></pre>
   </li>
 </ol>
 
-<h2>7) What is an ORM, in plain English?</h2>
+<!-- ========================================================= -->
+<!-- NEW / EXPANDED SECTION: PYTHON DATABASE APIs (DB-API 2.0) -->
+<!-- ========================================================= -->
+<h2>7) Python database APIs (DB-API 2.0): connections, queries, parameters, transactions</h2>
+
+<p>
+  Most Python database libraries follow the same basic standard interface called
+  <strong>DB-API 2.0</strong>. SQLite is built into Python via the <code>sqlite3</code> module, so it’s perfect for learning the workflow.
+  Later, SQLAlchemy will sit on top of these same ideas.
+</p>
+
+<div class="callout ok">
+  <strong>The big picture:</strong>
+  <ul>
+    <li><strong>Connection</strong> = your live link to the database file/server</li>
+    <li><strong>Cursor</strong> = a helper object used to execute SQL and fetch results (some libraries hide it)</li>
+    <li><strong>Execute</strong> = send SQL (with parameters) to the database</li>
+    <li><strong>Commit/Rollback</strong> = control transactions</li>
+  </ul>
+</div>
+
+<h3>7.1 Creating a connection</h3>
+<p>SQLite connection to a local file:</p>
+<pre><code>import sqlite3
+
+conn = sqlite3.connect("school.db")</code></pre>
+
+<p>
+  A few best practices:
+</p>
+<ul>
+  <li><strong>Row factory</strong> (SQLite) makes result rows act like dictionaries.</li>
+  <li><strong>Foreign keys</strong> (SQLite) must be enabled explicitly.</li>
+  <li><strong>Close the connection</strong> when you’re done (or use a context manager).</li>
+</ul>
+
+<pre><code>import sqlite3
+
+conn = sqlite3.connect("school.db")
+conn.row_factory = sqlite3.Row
+conn.execute("PRAGMA foreign_keys = ON;")  # SQLite-specific
+# ...
+conn.close()</code></pre>
+
+<div class="callout">
+  <strong>Tip:</strong> Many DB libraries support using connections in a <code>with</code> block. When the block exits,
+  they clean up resources. (Exact behavior can vary between libraries.)
+</div>
+
+<h3>7.2 Executing SQL (DDL vs DML)</h3>
+<p>
+  You typically execute SQL using:
+  <code>conn.execute(...)</code> (simple) or
+  <code>cursor.execute(...)</code> (more explicit).
+</p>
+
+<p><strong>Create tables (DDL)</strong></p>
+<pre><code>conn.execute("""
+CREATE TABLE students (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  email TEXT NOT NULL UNIQUE
+);
+""")</code></pre>
+
+<p><strong>Insert/update/delete (DML)</strong></p>
+<pre><code>cursor = conn.execute(
+  "INSERT INTO students (name, email) VALUES (?, ?);",
+  ("Ava", "ava@example.com")
+)
+
+new_id = cursor.lastrowid
+conn.commit()</code></pre>
+
+<div class="callout warn">
+  <strong>Key point:</strong> In most databases, inserts/updates/deletes are not permanent until you <code>COMMIT</code>.
+  If you forget to commit, your changes may disappear when the program ends.
+</div>
+
+<h3>7.3 Reading data (SELECT + fetching results)</h3>
+<p>Common fetch methods:</p>
+<ul>
+  <li><code>fetchone()</code> → one row (or <code>None</code>)</li>
+  <li><code>fetchall()</code> → list of rows</li>
+  <li>Iterating directly over the cursor → streaming rows one by one</li>
+</ul>
+
+<pre><code># One row
+row = conn.execute(
+  "SELECT id, name, email FROM students WHERE email = ?;",
+  ("ava@example.com",)
+).fetchone()
+
+if row:
+  print(row["id"], row["name"], row["email"])
+
+# Many rows
+rows = conn.execute(
+  "SELECT id, name FROM students ORDER BY name;"
+).fetchall()
+
+for r in rows:
+  print(r["id"], r["name"])</code></pre>
+
+<h3>7.4 Parameterized queries (how to do it safely)</h3>
+<p>
+  Parameterized queries separate the <strong>SQL template</strong> from the <strong>values</strong>.
+  This prevents SQL injection and avoids quoting bugs.
+</p>
+
+<div class="callout ok">
+  <strong>Rule:</strong> SQL string contains placeholders, values go in a second argument (tuple/list/dict depending on the library).
+</div>
+
+<pre><code># ✅ SAFE (SQLite uses ? placeholders)
+email = "maya@example.com"
+row = conn.execute(
+  "SELECT id, name FROM students WHERE email = ?;",
+  (email,)
+).fetchone()</code></pre>
+
+<pre><code># ❌ UNSAFE (never do this with user input)
+email = "maya@example.com"
+sql = "SELECT id, name FROM students WHERE email = '" + email + "';"
+row = conn.execute(sql).fetchone()</code></pre>
+
+<div class="callout">
+  <strong>Note:</strong> Different database drivers use different placeholder styles:
+  <ul>
+    <li>SQLite (<code>sqlite3</code>): <code>?</code></li>
+    <li>Some PostgreSQL drivers: <code>%s</code></li>
+    <li>Named style in some drivers: <code>:name</code></li>
+  </ul>
+  SQLAlchemy will handle these differences for you.
+</div>
+
+<h3>7.5 Running many inserts efficiently (executemany)</h3>
+<p>
+  If you need to insert a list of rows, use <code>executemany</code> (faster and cleaner than looping).
+</p>
+
+<pre><code>students = [
+  ("Ava", "ava@example.com"),
+  ("Noah", "noah@example.com"),
+  ("Maya", "maya@example.com"),
+]
+
+conn.executemany(
+  "INSERT INTO students (name, email) VALUES (?, ?);",
+  students
+)
+conn.commit()</code></pre>
+
+<h3>7.6 Transactions in Python (commit + rollback)</h3>
+<p>
+  Transactions let you group multiple statements so they succeed or fail together.
+  This is essential for maintaining data consistency.
+</p>
+
+<p><strong>Manual transaction control</strong></p>
+<pre><code>import sqlite3
+
+try:
+  conn.execute("BEGIN;")  # start a transaction
+  conn.execute("UPDATE students SET name = ? WHERE id = ?;", ("Ava Chen", 1))
+  conn.execute("UPDATE students SET name = ? WHERE id = ?;", ("Noah Kim", 2))
+  conn.execute("COMMIT;")  # all changes become permanent
+except sqlite3.IntegrityError:
+  conn.execute("ROLLBACK;")  # undo all changes from the transaction</code></pre>
+
+<div class="callout ok">
+  <strong>What SQLAlchemy will do later:</strong> You’ll still commit/rollback — but via a <code>session</code>.
+  The “transaction mindset” stays the same.
+</div>
+
+<h3>7.7 Common patterns and gotchas</h3>
+<ul>
+  <li><strong>Close resources:</strong> close connections when done (and cursors if you use them explicitly).</li>
+  <li><strong>Commit writes:</strong> after <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>, you usually need <code>conn.commit()</code>.</li>
+  <li><strong>SQLite foreign keys:</strong> must enable with <code>PRAGMA foreign_keys = ON</code>.</li>
+  <li><strong>One connection per request</strong> (web apps): in real apps you typically create a connection per request or use a connection pool.</li>
+  <li><strong>Don’t swallow exceptions:</strong> if something fails mid-transaction, rollback.</li>
+</ul>
+
+<!-- Renumber subsequent sections -->
+<h2>8) What is an ORM, in plain English?</h2>
 <p>
   An <strong>ORM</strong> (Object-Relational Mapper) lets you treat database rows like Python objects.
   You define Python classes (models), and the ORM maps them to tables.
@@ -212,24 +397,24 @@ ORDER BY s.name, a.title;</code></pre>
 
 <table>
   <thead>
-    <tr>
-      <th>You think in Python</th>
-      <th>Database reality</th>
-    </tr>
+  <tr>
+    <th>You think in Python</th>
+    <th>Database reality</th>
+  </tr>
   </thead>
   <tbody>
-    <tr>
-      <td><code>Student(name="Ava", email="ava@x.com")</code></td>
-      <td>One row in <code>students</code></td>
-    </tr>
-    <tr>
-      <td><code>student.grades</code></td>
-      <td>Rows in <code>grades</code> joined by <code>student_id</code></td>
-    </tr>
-    <tr>
-      <td><code>session.add(student)</code></td>
-      <td><code>INSERT</code> (then commit)</td>
-    </tr>
+  <tr>
+    <td><code>Student(name="Ava", email="ava@x.com")</code></td>
+    <td>One row in <code>students</code></td>
+  </tr>
+  <tr>
+    <td><code>student.grades</code></td>
+    <td>Rows in <code>grades</code> joined by <code>student_id</code></td>
+  </tr>
+  <tr>
+    <td><code>session.add(student)</code></td>
+    <td><code>INSERT</code> (then commit)</td>
+  </tr>
   </tbody>
 </table>
 
@@ -243,14 +428,14 @@ ORDER BY s.name, a.title;</code></pre>
   </ul>
 </div>
 
-<h2>8) Today’s practice plan</h2>
+<h2>9) Today’s practice plan</h2>
 <ol>
   <li>Run <code>demo.py</code> and watch it build a small SQLite database from scratch.</li>
   <li>Practice writing and executing SQL safely in <code>exercises.py</code>.</li>
   <li>Start the mini “Gradebook DB” homework in <code>homework.py</code>.</li>
 </ol>
 
-<h2>9) Running the code</h2>
+<h2>10) Running the code</h2>
 <p>From your project folder:</p>
 <pre><code>python demo.py
 python exercises.py
@@ -261,7 +446,7 @@ python homework.py</code></pre>
   The SQL concepts transfer directly to PostgreSQL/MySQL, which are common in production.
 </div>
 
-<h2>10) Quick checklist (what you should be comfortable with after today)</h2>
+<h2>11) Quick checklist (what you should be comfortable with after today)</h2>
 <ul>
   <li>I can explain what tables, rows, columns, primary keys, and foreign keys are.</li>
   <li>I can write basic <code>SELECT</code>, <code>INSERT</code>, <code>UPDATE</code>, and <code>DELETE</code>.</li>
@@ -271,7 +456,6 @@ python homework.py</code></pre>
 </ul>
 
 <hr/>
-
 
 </body>
 </html>
