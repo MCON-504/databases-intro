@@ -16,11 +16,8 @@ Rules:
 from __future__ import annotations
 
 import sqlite3
-from ctypes.wintypes import HCURSOR
 from pathlib import Path
 from typing import Optional, Iterable
-
-from click import command
 
 DB_PATH = Path("exercises.db")
 
